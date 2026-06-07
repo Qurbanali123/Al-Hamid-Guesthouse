@@ -11,10 +11,10 @@ import pic5 from "./assets/12345.jpeg";
 const FONT = "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,600;1,300&family=Montserrat:wght@300;400;500;600&display=swap";
 
 const rooms = [
-  { id: 1, name: "Standard Room",  type: "Cozy & Comfortable",   price: "PKR 3,000 / night", image: pic1, beds: "2 Beds",          guests: "2 Guests", size: "25 m²", desc: "A warm and cozy room with two comfortable beds, air conditioning, and purple LED ceiling lights.", features: ["Free WiFi", "Air Conditioning", "TV", "Private Bathroom", "Sofa"] },
-  { id: 2, name: "Deluxe Room",    type: "Spacious & Stylish",   price: "PKR 4,500 / night", image: pic2, beds: "2 Beds",          guests: "3 Guests", size: "35 m²", desc: "A stylish black-themed room with a king bed, single bed, sofa, mirror, and purple LED ambiance.", features: ["Free WiFi", "Air Conditioning", "TV", "Mirror", "Sofa", "Private Bathroom"] },
-  { id: 3, name: "Family Suite",   type: "Perfect for Families", price: "PKR 6,000 / night", image: pic3, beds: "2 Queen Beds",    guests: "4 Guests", size: "55 m²", desc: "A spacious family room with two queen beds, calligraphy wall art, sofa, and elegant marble walls.", features: ["Free WiFi", "Air Conditioning", "TV", "Sofa", "Marble Walls", "2 Bathrooms"] },
-  { id: 4, name: "Triple Room",    type: "Great for Groups",     price: "PKR 5,500 / night", image: pic4, beds: "2 Beds + Sofa",  guests: "3 Guests", size: "45 m²", desc: "A comfortable room with two beds, a sofa, and warm decor — perfect for small groups or families.", features: ["Free WiFi", "Air Conditioning", "Sofa", "Private Bathroom", "Purple LED Lights"] },
+  { id: 1, name: "Standard Room",  type: "Cozy & Comfortable",   price: "PKR 2,500 / night", image: pic1, beds: "2 Beds",          guests: "2 Guests", size: "25 m²", desc: "A warm and cozy room with two comfortable beds, air conditioning, and purple LED ceiling lights.", features: ["Free WiFi", "Air Conditioning", "TV", "Private Bathroom", "Sofa"] },
+  { id: 2, name: "Deluxe Room",    type: "Spacious & Stylish",   price: "PKR 3,000 / night", image: pic2, beds: "2 Beds",          guests: "3 Guests", size: "35 m²", desc: "A stylish black-themed room with a king bed, single bed, sofa, mirror, and purple LED ambiance.", features: ["Free WiFi", "Air Conditioning", "TV", "Mirror", "Sofa", "Private Bathroom"] },
+  { id: 3, name: "Family Suite",   type: "Perfect for Families", price: "PKR 3,500 / night", image: pic3, beds: "2 Queen Beds",    guests: "4 Guests", size: "55 m²", desc: "A spacious family room with two queen beds, calligraphy wall art, sofa, and elegant marble walls.", features: ["Free WiFi", "Air Conditioning", "TV", "Sofa", "Marble Walls", "2 Bathrooms"] },
+  { id: 4, name: "Triple Room",    type: "Great for Groups",     price: "PKR 3,000 / night", image: pic4, beds: "2 Beds + Sofa",  guests: "3 Guests", size: "45 m²", desc: "A comfortable room with two beds, a sofa, and warm decor — perfect for small groups or families.", features: ["Free WiFi", "Air Conditioning", "Sofa", "Private Bathroom", "Purple LED Lights"] },
 ];
 
 function useBreakpoint() {
@@ -41,7 +41,20 @@ function useBreakpoint() {
 }
 
 // ── BOOKING COUNTER COMPONENT ──
-const priceMap = { "Standard Room": 3000, "Deluxe Room": 4500, "Family Suite": 6000, "Triple Room": 5500 };
+function parseGuestCount(guests) {
+  const n = parseInt(String(guests), 10);
+  return Number.isFinite(n) && n > 0 ? n : 1;
+}
+
+function getNightlyPrice(guestCount) {
+  const count = Math.max(1, guestCount);
+  if (count <= 1) return 2000;
+  return 2500 + (count - 2) * 500;
+}
+
+function formatNightlyPrice(guestCount) {
+  return `PKR ${getNightlyPrice(guestCount).toLocaleString()} / night`;
+}
 
 const bookingFieldStyle = {
   width: "100%", background: "#1e1e1e", border: "1px solid rgba(255,255,255,0.1)",
@@ -79,7 +92,9 @@ function BookingCounter() {
     : 0;
 
   const roomName = room.split(" —")[0];
-  const total = roomName ? (priceMap[roomName] || 0) * nights : 0;
+  const guestCount = parseGuestCount(guests);
+  const nightlyRate = getNightlyPrice(guestCount);
+  const total = roomName ? nightlyRate * nights : 0;
   const canProceed = checkIn && checkOut && room && guestName && phone && email && nights >= 1;
 
   const handleBook = () => {
@@ -151,7 +166,7 @@ function BookingCounter() {
               <div>
                 <label style={bookingLabelStyle}>Number of Guests</label>
                 <select value={guests} onChange={e => setGuests(e.target.value)} style={bookingFieldStyle}>
-                  {["1 Guest","2 Guests","3 Guests","4 Guests"].map(o => <option key={o} style={{ background: "#1e1e1e" }}>{o}</option>)}
+                  {["1 Guest","2 Guests","3 Guests","4 Guests","5 Guests","6 Guests"].map(o => <option key={o} style={{ background: "#1e1e1e" }}>{o}</option>)}
                 </select>
               </div>
               {/* Room */}
@@ -159,7 +174,7 @@ function BookingCounter() {
                 <label style={bookingLabelStyle}>Select Room</label>
                 <select value={room} onChange={e => setRoom(e.target.value)} style={bookingFieldStyle}>
                   <option value="" style={{ background: "#1e1e1e" }}>-- Choose a Room --</option>
-                  {rooms.map(r => <option key={r.id} style={{ background: "#1e1e1e" }}>{r.name} — {r.price}</option>)}
+                  {rooms.map(r => <option key={r.id} style={{ background: "#1e1e1e" }}>{r.name} — {formatNightlyPrice(guestCount)}</option>)}
                 </select>
               </div>
               {/* Contact */}
@@ -260,7 +275,9 @@ function RoomBookingPanel({ room }) {
   const nights = checkIn && checkOut
     ? Math.max(0, Math.round((new Date(checkOut) - new Date(checkIn)) / 86400000))
     : 0;
-  const total = (priceMap[room.name] || 0) * nights;
+  const guestCount = parseGuestCount(guests);
+  const nightlyRate = getNightlyPrice(guestCount);
+  const total = nightlyRate * nights;
   const canSubmit = checkIn && checkOut && guestName && phone && email && nights >= 1;
 
   const handleBook = async () => {
@@ -304,7 +321,7 @@ function RoomBookingPanel({ room }) {
 
   return (
     <>
-      <p style={{ fontFamily: "Cormorant Garamond, serif", fontSize: 36, color: "#c9a96e", marginBottom: 4 }}>{room.price}</p>
+      <p style={{ fontFamily: "Cormorant Garamond, serif", fontSize: 36, color: "#c9a96e", marginBottom: 4 }}>{formatNightlyPrice(guestCount)}</p>
       <p style={{ fontSize: 11, color: "rgba(255,255,255,0.4)", marginBottom: 32 }}>per night, taxes included</p>
       {["Check In", "Check Out"].map((l, i) => (
         <div key={i}>
@@ -315,7 +332,7 @@ function RoomBookingPanel({ room }) {
       ))}
       <label style={labelStyle}>Guests</label>
       <select value={guests} onChange={e => setGuests(e.target.value)} style={inputStyle}>
-        {["1 Guest","2 Guests","3 Guests","4 Guests"].map(o => <option key={o} style={{ background: "#1e1e1e" }}>{o}</option>)}
+        {["1 Guest","2 Guests","3 Guests","4 Guests","5 Guests","6 Guests"].map(o => <option key={o} style={{ background: "#1e1e1e" }}>{o}</option>)}
       </select>
       <label style={labelStyle}>Your Name</label>
       <input type="text" value={guestName} onChange={e => setGuestName(e.target.value)} placeholder="Full name" style={inputStyle} />
